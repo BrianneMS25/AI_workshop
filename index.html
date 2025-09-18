@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Interactive Syllabus — Info Desk Triage</title>
+  <meta name="description" content="Interactive advising & info-desk syllabus for South Seattle College students — quick contacts, triage flow, appointment templates, and resources." />
+  <style>
+    :root{--brand:#0b63d6;--muted:#6b7280;--card:#ffffff;--bg:#f6f9fb}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;background:var(--bg);color:#0f172a}
+    .wrap{max-width:1100px;margin:24px auto;padding:18px}
+    header{display:flex;align-items:center;gap:14px}
+    header h1{margin:0;font-size:20px}
+    .sub{color:var(--muted);font-size:14px}
+    .top-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .btn{background:var(--brand);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--brand);border:1px solid rgba(11,99,214,0.12)}
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:16px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(12,18,30,0.04)}
+    .search{display:flex;gap:8px}
+    input[type=search]{flex:1;padding:10px;border-radius:8px;border:1px solid #e6eefc}
+    .section-list{margin-top:12px}
+    .section-item{padding:10px;border-radius:8px;border:1px solid #f0f4ff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+    .meta{color:var(--muted);font-size:13px}
+    .detail{margin-top:10px;color:#0b1220}
+    .hidden{display:none}
+    .contact-grid{display:grid;grid-template-columns:1fr;gap:8px}
+    .contact{padding:10px;border-radius:8px;background:#fbfdff;border:1px solid #eef6ff}
+    label{display:block;font-size:13px;margin-top:8px}
+    textarea,input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eefc}
+    .notes{min-height:120px}
+    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}}
+    .tag{background:#f0f6ff;color:var(--brand);padding:4px 8px;border-radius:999px;font-size:12px}
+    .list-links a{display:block;color:var(--brand);text-decoration:none;margin:6px 0}
+    .email-template{white-space:pre-wrap;background:#fbfdff;padding:8px;border-radius:8px;border:1px dashed #e6f0ff}
+    .accordion .head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Interactive Student Syllabus — Info Desk Triage</h1>
+        <div class="sub">Quick access to services, email templates, triage flows, and student actions.</div>
+      </div>
+    </header>
+
+    <div class="top-actions">
+      <button class="btn" id="focusSearch">Focus Search</button>
+      <button class="btn ghost" id="downloadCSV">Export Contacts (CSV)</button>
+      <button class="btn" id="saveNotes">Save Notes</button>
+      <button class="btn ghost" id="printPage">Print</button>
+    </div>
+
+    <div class="layout">
+      <main>
+        <section class="card">
+          <div class="search">
+            <input id="searchInput" type="search" placeholder="Search topics: admissions, advising, financial aid, transcripts..." aria-label="Search topics">
+            <button class="btn" id="clearSearch">Clear</button>
+          </div>
+
+          <div class="section-list" id="sections"></div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Triage Flow</h3>
+            <div class="meta">Answer a few quick prompts and we'll suggest the right department + suggested message.</div>
+            <div style="margin-top:8px">
+              <label>Issue type</label>
+              <select id="triageType">
+                <option value="admissions">Admissions / Application</option>
+                <option value="advising">Advising / Ed Plan</option>
+                <option value="financial">Financial Aid / Funding</option>
+                <option value="transcripts">Transcripts / Evaluations</option>
+                <option value="veterans">Veterans / VA Benefits</option>
+                <option value="housing">Housing / Emergency Resources</option>
+              </select>
+
+              <label>Urgency</label>
+              <select id="triageUrgency"><option>Low</option><option>Medium</option><option>High</option></select>
+
+              <label>Short description</label>
+              <input id="triageDesc" type="text" placeholder="e.g. I need to submit prior transcripts for credit evaluation">
+
+              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                <button class="btn" id="runTriage">Suggest Contact & Template</button>
+              </div>
+
+              <div id="triageResult" class="detail hidden"></div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h3>Contacts & Quick Links</h3>
+          <div class="contact-grid" id="contacts"></div>
+          <div style="margin-top:8px" class="list-links">
+            <a href="https://southseattle.edu/admissions" target="_blank">Admissions</a>
+            <a href="https://southseattle.edu/advising" target="_blank">Advising</a>
+            <a href="https://southseattle.edu/financial-aid" target="_blank">Financial Aid</a>
+            <a href="https://southseattle.edu/registration" target="_blank">Registration & FERPA</a>
+            <a href="https://southseattle.edu/transcripts" target="_blank">Transcripts</a>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Email Templates</h3>
+          <div class="accordion" id="templates">
+            <div>
+              <div class="head" data-key="admit">Admissions Help ▸</div>
+              <div class="body hidden"><div class="email-template">Hello,\n\nThank you for reaching out to us!\n\n[Guidance / next steps...]\n\nWelcome Center Contact: SouthWelcomeCenter@seattlecolleges.edu</div></div>
+            </div>
+            <div>
+              <div class="head" data-key="adv">Advising ▸</div>
+              <div class="body hidden"><div class="email-template">Hello,\n\nI would like to schedule an advising appointment to review my educational plan. My ctcLink ID: ______. Preferred times: ___\n\nThank you,\n[Your Name]</div></div>
+            </div>
+            <div>
+              <div class="head" data-key="fa">Financial Aid ▸</div>
+              <div class="body hidden"><div class="email-template">Hello,\n\nI have questions about my FAFSA/WASFA status and missing documents. My student ID: ____\n\nThanks,\n[Your Name]</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Notes & Drafts</h3>
+          <label for="noteTitle">Title</label>
+          <input id="noteTitle" placeholder="Meeting with advisor — 2025-09-20">
+          <label for="noteBody">Notes</label>
+          <textarea id="noteBody" class="notes" placeholder="Take notes here..."></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+            <button class="btn" id="addNote">Add Note</button>
+            <button class="btn ghost" id="clearAll">Clear</button>
+          </div>
+          <div id="noteList" style="margin-top:10px"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="sub">Syllabus generated from Info Desk Triage Guide uploaded by the institution. Source document: Info Desk Triage Guide. fileciteturn1file0</div>
+    </footer>
+  </div>
+
+  <script>
+    // Data extracted from document (best-effort mapping)
+    const SECTIONS = [
+      {id:'admissions',title:'Admissions Application',meta:'advisorsouth@seattlecolleges.edu · 206.934.5387',desc:'Start an admissions application, Welcome Center support, Intake survey link.'},
+      {id:'advising',title:'Advising',meta:'advisorsouth@seattlecolleges.edu · 206.934.5387',desc:'Schedule advising appointments, educational planning, program guidance.'},
+      {id:'financial',title:'Financial Aid & Funding',meta:'financialsouth@seattlecolleges.edu · 206.934.5317',desc:'FAFSA/WASFA guidance, Workforce funding, payment plans via NelNet.'},
+      {id:'transcripts',title:'Transcripts & Evaluations',meta:'ssccregistration@seattlecolleges.edu',desc:'Ordering transcripts, evaluation steps, send to SEvaluations@seattlecolleges.edu.'},
+      {id:'benefits',title:'Benefits Hub / Housing',meta:'BenefitsHubSSC@seattlecolleges.edu · 206.649.8124',desc:'Benefits hub, housing assistance, case management referrals.'},
+      {id:'veterans',title:'Veterans Services',meta:'ssccva@seattlecolleges.edu · 206.934.5811',desc:'VA benefits, GI Bill processes, certificate of eligibility.'}
+    ];
+
+    const CONTACTS = [
+      {name:'Welcome Center',email:'SouthWelcomeCenter@seattlecolleges.edu',phone:'206.934.7943',note:'New students & steps to enroll'},
+      {name:'Advising',email:'advisorsouth@seattlecolleges.edu',phone:'206.934.5387',note:'Ed plans, appointments'},
+      {name:'Financial Aid',email:'financialsouth@seattlecolleges.edu',phone:'206.934.5317',note:'FAFSA/WASFA'},
+      {name:'Benefits Hub',email:'BenefitsHubSSC@seattlecolleges.edu',phone:'206.649.8124',note:'Emergency funds, housing'},
+      {name:'Registration',email:'ssccregistration@seattlecolleges.edu',phone:'206.934.7938',note:'FERPA, transcripts'}
+    ];
+
+    // render sections
+    const sectionsEl=document.getElementById('sections');
+    function renderSections(q=''){
+      sectionsEl.innerHTML='';
+      SECTIONS.filter(s=> s.title.toLowerCase().includes(q.toLowerCase()) || s.desc.toLowerCase().includes(q.toLowerCase()) ).forEach(s=>{
+        const el=document.createElement('div'); el.className='section-item';
+        el.innerHTML='<div><strong>'+s.title+'</strong><div class="meta">'+s.meta+'</div></div><div><button class="btn" data-id="'+s.id+'">Open</button></div>';
+        sectionsEl.appendChild(el);
+      });
+      document.querySelectorAll('.section-item .btn').forEach(b=>b.addEventListener('click',openSection));
+    }
+    renderSections();
+
+    function openSection(e){
+      const id=e.target.dataset.id; const s=SECTIONS.find(x=>x.id===id);
+      if(!s) return;
+      alert(s.title+'\n\n'+s.desc+'\n\nContact: '+s.meta);
+    }
+
+    // render contacts
+    const contactsEl=document.getElementById('contacts');
+    CONTACTS.forEach(c=>{
+      const d=document.createElement('div'); d.className='contact';
+      d.innerHTML='<strong>'+c.name+'</strong><div class="meta">'+c.note+'</div><div style="margin-top:8px">Email: <a href="mailto:'+c.email+'">'+c.email+'</a><br/>Phone: '+c.phone+'</div>';
+      contactsEl.appendChild(d);
+    });
+
+    // search
+    document.getElementById('searchInput').addEventListener('input',e=>renderSections(e.target.value));
+    document.getElementById('clearSearch').addEventListener('click',()=>{document.getElementById('searchInput').value='';renderSections();});
+    document.getElementById('focusSearch').addEventListener('click',()=>document.getElementById('searchInput').focus());
+
+    // templates accordion
+    document.querySelectorAll('#templates .head').forEach(h=>{
+      h.addEventListener('click',()=>{h.nextElementSibling.classList.toggle('hidden')});
+    });
+
+    // triage
+    document.getElementById('runTriage').addEventListener('click',()=>{
+      const type=document.getElementById('triageType').value; const urg=document.getElementById('triageUrgency').value; const desc=document.getElementById('triageDesc').value;
+      let contact='advisorsouth@seattlecolleges.edu'; let subject='General Inquiry';
+      if(type==='admissions'){contact='SouthWelcomeCenter@seattlecolleges.edu';subject='Admissions help';}
+      if(type==='financial'){contact='financialsouth@seattlecolleges.edu';subject='Financial Aid question';}
+      if(type==='transcripts'){contact='SEvaluations@seattlecolleges.edu';subject='Transcripts / Evaluation';}
+      if(type==='veterans'){contact='ssccva@seattlecolleges.edu';subject='Veterans benefits';}
+      if(type==='benefits'){contact='BenefitsHubSSC@seattlecolleges.edu';subject='Benefits support';}
+      const template='Hello,%0D%0A%0D%0AMy issue: '+encodeURIComponent(desc)+'%0D%0A%0D%0APriority: '+encodeURIComponent(urg)+'%0D%0A%0D%0AStudent ID / ctcLink ID: ______%0D%0A%0D%0AThanks,%0D%0A[Your Name]';
+      const result=document.getElementById('triageResult'); result.innerHTML='<div><strong>Suggested contact:</strong> <a href="mailto:'+contact+'?subject='+encodeURIComponent(subject)+'&body='+template+'">'+contact+'</a></div><div style="margin-top:8px" class="meta">Use the prefilled email to reach out quickly. If high urgency, call the phone number listed on the contact page.</div>';
+      result.classList.remove('hidden');
+    });
+
+    // notes
+    function loadNotes(){
+      const notes=JSON.parse(localStorage.getItem('syllabus_notes')||'[]');
+      const list=document.getElementById('noteList'); list.innerHTML='';
+      notes.forEach((n,idx)=>{ const d=document.createElement('div'); d.style.borderTop='1px dashed #eef6ff'; d.style.padding='6px 0'; d.innerHTML='<strong>'+n.title+'</strong><div class="meta">'+n.date+'</div><div style="margin-top:6px">'+(n.body||'')+'</div><div style="margin-top:6px"><button class="btn ghost" data-idx="'+idx+'">Delete</button></div>'; list.appendChild(d); });
+      list.querySelectorAll('button[data-idx]').forEach(b=>b.addEventListener('click',e=>{ const i=+e.target.dataset.idx; const notes=JSON.parse(localStorage.getItem('syllabus_notes')||'[]'); notes.splice(i,1); localStorage.setItem('syllabus_notes',JSON.stringify(notes)); loadNotes(); }));
+    }
+    loadNotes();
+    document.getElementById('addNote').addEventListener('click',()=>{
+      const title=document.getElementById('noteTitle').value||'Untitled'; const body=document.getElementById('noteBody').value||''; const notes=JSON.parse(localStorage.getItem('syllabus_notes')||'[]'); notes.unshift({title,date:new Date().toISOString().slice(0,10),body}); localStorage.setItem('syllabus_notes',JSON.stringify(notes)); document.getElementById('noteBody').value=''; document.getElementById('noteTitle').value=''; loadNotes();
+    });
+    document.getElementById('clearAll').addEventListener('click',()=>{ if(confirm('Clear all notes?')){ localStorage.removeItem('syllabus_notes'); loadNotes(); }});
+    document.getElementById('saveNotes').addEventListener('click',()=>{ alert('Notes are auto-saved to your browser (localStorage). Use Export Contacts to download CSV of contacts.'); });
+
+    // CSV export of contacts
+    document.getElementById('downloadCSV').addEventListener('click',()=>{
+      const rows=[['Name','Email','Phone','Note'], ...CONTACTS.map(c=>[c.name,c.email,c.phone,c.note])];
+      const csv = rows.map(r=>r.map(cell=>'"'+(''+cell).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='contacts.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // print
+    document.getElementById('printPage').addEventListener('click',()=>window.print());
+  </script>
+</body>
+</html>
